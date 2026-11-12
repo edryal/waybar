@@ -1,13 +1,21 @@
 #!/bin/bash
-out=$(dualsensectl battery 2>/dev/null)
-pct=$(awk '{print $1}' <<<"$out")
-state=$(awk '{print $2}' <<<"$out")
 
-# no controller / non-numeric percent
+bat=
+for d in /sys/class/power_supply/ps-controller-battery-*; do
+    [[ -e "$d" ]] && {
+        bat=$d
+        break
+    }
+done
+pct=$([[ -n "$bat" ]] && cat "$bat/capacity" 2>/dev/null)
+status=$([[ -n "$bat" ]] && cat "$bat/status" 2>/dev/null)
+
 if ! [[ "$pct" =~ ^[0-9]+$ ]]; then
-    printf '{"text":"","tooltip":"No controller connected"}\n'
+    printf '{"text":"\u200b","tooltip":"No controller connected","class":"disconnected"}\n'
     exit 0
 fi
+
+state=${status,,} # Charging/Discharging/Full
 
 if [[ "$state" == "charging" ]]; then
     icon="󰂄"
@@ -36,5 +44,5 @@ fi
 STATE_FILE="$HOME/.cache/dualsense-lightbar-state"
 [[ -f "$STATE_FILE" ]] && lightbar=$(<"$STATE_FILE") || lightbar="unknown"
 
-printf '{"text":" %s %s%% ","tooltip":"Battery: %s%%\\nState: %s\\nLightbar: %s"}\n' \
+printf '{"text":" %s %s%%","tooltip":"Battery: %s%%\\nState: %s\\nLightbar: %s","class":"connected"}\n' \
     "$icon" "$pct" "$pct" "$state" "${lightbar^^}"
