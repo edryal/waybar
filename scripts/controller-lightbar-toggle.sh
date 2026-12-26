@@ -1,44 +1,27 @@
 #!/bin/bash
+# Usage: controller-lightbar-toggle.sh on|off|toggle
 
 STATE_FILE="$HOME/.cache/dualsense-lightbar-state"
 
-# default state if file doesn't exist
-if [ ! -f "$STATE_FILE" ]; then
-    echo "on" >"$STATE_FILE"
-fi
+notify() { dunstify -r 999 -u low "DualSense" "$1"; }
 
-STATE=$(cat "$STATE_FILE")
-
-set_state() {
-    echo "$1" >"$STATE_FILE"
-}
+# The controller can't be asked for its state, so remember the last one we set
+state=on
+[[ -r $STATE_FILE ]] && read -r state <"$STATE_FILE"
 
 case "$1" in
-on)
-    dualsensectl lightbar on
-    set_state "on"
-    dunstify -r 999 -u low "DualSense" "Lightbar ON"
-    ;;
-
-off)
-    dualsensectl lightbar off
-    set_state "off"
-    dunstify -r 999 -u low "DualSense" "Lightbar OFF"
-    ;;
-
-toggle)
-    if [ "$STATE" = "on" ]; then
-        dualsensectl lightbar off
-        set_state "off"
-        dunstify -r 999 -u low "DualSense" "Lightbar OFF"
-    else
-        dualsensectl lightbar on
-        set_state "on"
-        dunstify -r 999 -u low "DualSense" "Lightbar ON"
-    fi
-    ;;
-
+on | off) new=$1 ;;
+toggle) [[ $state == on ]] && new=off || new=on ;;
 *)
-    dunstify -r 999 -u low "DualSense" "Usage: on | off | toggle"
+    notify "Usage: on | off | toggle"
+    exit 1
     ;;
 esac
+
+if dualsensectl lightbar "$new"; then
+    echo "$new" >"$STATE_FILE"
+    notify "Lightbar ${new^^}"
+else
+    notify "Couldn't reach the controller"
+    exit 1
+fi

@@ -1,0 +1,11 @@
+#workspaces button {
+    min-width: 22px;
+    padding: 0;
+    margin: 5px 3px;
+    border-radius: 11px;
+}
+
+#workspaces button.active {
+    color: @bg-solid;
+    background: @red;
+}

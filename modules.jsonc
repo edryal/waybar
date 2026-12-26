@@ -1,0 +1,327 @@
+// "\u202f\u2009" is a narrow gap between an icon and its value
+{
+    "name": "main",
+    "layer": "top",
+    "position": "top",
+    "height": 33,
+    "spacing": 0,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "reload_style_on_change": true,
+    // for every bar, config.jsonc can override them
+    "modules-left": [
+        "group/nav"
+    ],
+    "modules-center": [
+        "mpris#icon",
+        "mpris#toggle",
+        "mpris#title",
+        "mpris#slash",
+        "mpris#bullet",
+        "mpris#artist"
+    ],
+    "group/nav": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/launcher",
+            "hyprland/workspaces",
+            "hyprland/submap",
+            "hyprland/window"
+        ]
+    },
+    "group/perf": {
+        "orientation": "horizontal",
+        "modules": [
+            "group/cpu-stats",
+            "group/gpu-stats"
+        ]
+    },
+    "group/cpu-stats": {
+        "orientation": "horizontal",
+        "drawer": {
+            "click-to-reveal": true,
+            "transition-duration": 140
+        },
+        "modules": [
+            "cpu",
+            "temperature#cpu",
+            "memory"
+        ]
+    },
+    "group/gpu-stats": {
+        "orientation": "horizontal",
+        "drawer": {
+            "click-to-reveal": true,
+            "transition-duration": 140
+        },
+        "modules": [
+            "custom/gpu",
+            "temperature#gpu",
+            "custom/vram"
+        ]
+    },
+    "group/audio": {
+        "orientation": "horizontal",
+        "modules": [
+            "pulseaudio#input",
+            "pulseaudio#output",
+            "custom/controller"
+        ]
+    },
+    "group/power": {
+        "orientation": "horizontal",
+        "modules": [
+            "backlight",
+            "battery"
+        ]
+    },
+    "group/tray-drawer": {
+        "orientation": "horizontal",
+        "drawer": {
+            "click-to-reveal": true,
+            "transition-duration": 140,
+            "transition-left-to-right": false
+        },
+        "modules": [
+            "custom/tray-toggle",
+            "tray"
+        ]
+    },
+    "custom/launcher": {
+        "format": "",
+        "on-click": "pkill rofi || rofi -show drun",
+        "tooltip-format": "Apps"
+    },
+    "hyprland/workspaces": {
+        "format": "{icon}",
+        "show-special": true,
+        // split-monitor-workspaces numbers the second monitor from 11
+        "format-icons": {
+            "11": "1",
+            "12": "2",
+            "13": "3",
+            "14": "4",
+            "15": "5",
+            "16": "6",
+            "17": "7",
+            "18": "8",
+            "19": "9",
+            "20": "10"
+        },
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({workspace=\"e+1\"})'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({workspace=\"e-1\"})'"
+    },
+    "hyprland/submap": {
+        "format": "{}",
+        "tooltip": false
+    },
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 42,
+        "tooltip": false,
+        "icon": true,
+        "icon-size": 14,
+        "separate-outputs": true,
+        "rewrite": {
+            "": "Desktop"
+        }
+    },
+    "mpris#icon": {
+        "player": "spotify",
+        "format": "",
+        "format-stopped": "",
+        "tooltip": false,
+        "on-click": "hyprctl dispatch 'hl.dsp.focus({ window = \"class:Spotify\" })'"
+    },
+    "mpris#toggle": {
+        "player": "spotify",
+        "format": "",
+        "format-paused": "",
+        "format-stopped": "",
+        "tooltip": false,
+        "on-click": "playerctl --player=spotify play-pause"
+    },
+    "mpris#title": {
+        "player": "spotify",
+        "format": "{title}",
+        "format-stopped": "",
+        "title-len": 24,
+        "tooltip-format": "<b>{title}</b>\n{artist}\n<span alpha='60%'>{album}</span>",
+        "on-scroll-up": "playerctl --player=spotify next",
+        "on-scroll-down": "playerctl --player=spotify previous"
+    },
+    // both are always there, styles/media/ hides one of them
+    "mpris#slash": {
+        "player": "spotify",
+        "format": "/",
+        "format-stopped": "",
+        "tooltip": false
+    },
+    "mpris#bullet": {
+        "player": "spotify",
+        "format": "<span size='66%' rise='1500'>●</span>",
+        "format-stopped": "",
+        "tooltip": false
+    },
+    "mpris#artist": {
+        "player": "spotify",
+        // \u200b (invisible) keeps the pill's rounded end when a song has no artist
+        "format": "\u200b{artist}",
+        "format-stopped": "",
+        "artist-len": 14,
+        "tooltip-format": "<b>{title}</b>\n{artist}\n<span alpha='60%'>{album}</span>",
+        "on-scroll-up": "playerctl --player=spotify next",
+        "on-scroll-down": "playerctl --player=spotify previous"
+    },
+    "custom/tray-toggle": {
+        "format": "󰅁",
+        "tooltip-format": "Tray"
+    },
+    "cffi/menu-fix": {
+        // has to be a full path, "~" doesn't work here
+        "module_path": "/home/catalin/.config/waybar/plugin/menu-fix.so"
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 10
+    },
+    "cpu": {
+        "interval": 4,
+        "format": "\u202f\u2009{usage:>2}%",
+        "states": {
+            "warning": 80,
+            "critical": 95
+        },
+        "on-click-right": "~/.config/waybar/scripts/btop.sh"
+    },
+    "temperature#cpu": {
+        // first path that exists wins: desktop (k10temp), then ThinkPad
+        "hwmon-path-abs": [
+            "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+            "/sys/devices/platform/thinkpad_hwmon/hwmon"
+        ],
+        "input-filename": "temp1_input",
+        "critical-threshold": 90,
+        "interval": 4,
+        "format": "{temperatureC}°",
+        "tooltip-format": "<b>CPU</b>  {temperatureC}°",
+        "on-click-right": "~/.config/waybar/scripts/btop.sh"
+    },
+    "memory": {
+        "interval": 4,
+        "format": "\u202f\u2009{percentage:>2}%",
+        "states": {
+            "warning": 80,
+            "critical": 95
+        },
+        "tooltip-format": "<b>Memory</b>\n{used:.1f} of {total:.1f} GiB",
+        "on-click-right": "~/.config/waybar/scripts/btop.sh"
+    },
+    "custom/gpu": {
+        "exec": "~/.config/waybar/scripts/gpu.sh usage",
+        "return-type": "json",
+        // this icon is drawn small and high, so scale it up and lower it to the digits
+        "format": "<span size='15pt' line_height='0.5' rise='-1500'>󰢮</span>\u202f\u2009{}",
+        "on-click-right": "lact gui"
+    },
+    "temperature#gpu": {
+        "hwmon-name": "amdgpu",
+        "input-filename": "temp1_input",
+        "critical-threshold": 90,
+        "interval": 4,
+        "format": "{temperatureC}°",
+        "tooltip-format": "<b>GPU</b>  {temperatureC}°",
+        "on-click-right": "lact gui"
+    },
+    "custom/vram": {
+        "exec": "~/.config/waybar/scripts/gpu.sh vram",
+        "return-type": "json",
+        "format": "\u202f\u2009{}",
+        "on-click-right": "lact gui"
+    },
+    "pulseaudio#input": {
+        "format": "{format_source}",
+        "format-source": "",
+        "format-source-muted": "",
+        "tooltip-format": "<b>Microphone</b>  {source_volume}%\n{source_desc}",
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+        "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"
+    },
+    "pulseaudio#output": {
+        "format": "{icon}\u202f\u2009{volume}%",
+        // the muted icon is 1px narrower, letter_spacing makes up for it
+        "format-muted": "<span letter_spacing='2048'></span>\u202f\u2009{volume}%",
+        "format-icons": {
+            "headphone": "",
+            "headset": "",
+            // one icon for every level: they differ in width, which would shift the bar
+            "default": ""
+        },
+        "scroll-step": 5,
+        "tooltip-format": "<b>Volume</b>  {volume}%\n{desc}",
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+    "custom/controller": {
+        "exec": "~/.config/waybar/scripts/controller-battery.sh",
+        "return-type": "json",
+        "format": "\u202f\u2009{}",
+        "hide-empty-text": true,
+        "restart-interval": 10,
+        "on-click-middle": "~/.config/waybar/scripts/controller-lightbar-toggle.sh toggle"
+    },
+    "backlight": {
+        "format": "\u202f\u2009{percent}%",
+        "scroll-step": 5,
+        "min-brightness": 5,
+        "tooltip": false
+    },
+    "battery": {
+        "interval": 30,
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon}\u202f\u2009{capacity}%",
+        "format-charging": "󰂄\u202f\u2009{capacity}%",
+        "format-icons": [
+            "󰁺",
+            "󰁼",
+            "󰁾",
+            "󰂀",
+            "󰂂",
+            "󰁹"
+        ],
+        "tooltip-format": "{timeTo}\n{power:.1f} W"
+    },
+    "hyprland/language": {
+        "format": "{}",
+        "format-en": "EN",
+        "format-ro": "RO",
+        "min-length": 2,
+        "tooltip": false,
+        "on-click": "hyprctl switchxkblayout current next"
+    },
+    "clock": {
+        "interval": 60,
+        "format": "\u202f\u2009{:%H:%M}",
+        "format-alt": "\u202f\u2009{:%a %d %b}",
+        "tooltip-format": "<span color='#f38ba8'><b>{:%A, %d %B}</b></span>\n\n<tt><span line_height='1.35'>{calendar}</span></tt>",
+        "calendar": {
+            "mode": "month",
+            "iso8601": true,
+            "weeks-pos": "left",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#8c8794'>{}</span>",
+                "weekdays": "<span color='#4f4b57'>{}</span>",
+                "weeks": "<span color='#4f4b57'>{:%V}</span>",
+                "days": "<span color='#e6e9f5'>{}</span>",
+                "today": "<span color='#0a0a0c' background='#f38ba8'><b>{}</b></span>"
+            }
+        }
+    }
+}

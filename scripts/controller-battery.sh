@@ -1,48 +1,33 @@
 #!/bin/bash
 
-bat=
-for d in /sys/class/power_supply/ps-controller-battery-*; do
-    [[ -e "$d" ]] && {
-        bat=$d
-        break
-    }
-done
-pct=$([[ -n "$bat" ]] && cat "$bat/capacity" 2>/dev/null)
-status=$([[ -n "$bat" ]] && cat "$bat/status" 2>/dev/null)
-
-if ! [[ "$pct" =~ ^[0-9]+$ ]]; then
-    printf '{"text":"\u200b","tooltip":"No controller connected","class":"disconnected"}\n'
-    exit 0
-fi
-
-state=${status,,} # Charging/Discharging/Full
-
-if [[ "$state" == "charging" ]]; then
-    icon="󰂄"
-elif ((pct <= 10)); then
-    icon="󰁺"
-elif ((pct <= 20)); then
-    icon="󰁻"
-elif ((pct <= 30)); then
-    icon="󰁼"
-elif ((pct <= 40)); then
-    icon="󰁽"
-elif ((pct <= 50)); then
-    icon="󰁾"
-elif ((pct <= 60)); then
-    icon="󰁿"
-elif ((pct <= 70)); then
-    icon="󰂀"
-elif ((pct <= 80)); then
-    icon="󰂁"
-elif ((pct <= 90)); then
-    icon="󰂂"
-else
-    icon="󰁹"
-fi
-
 STATE_FILE="$HOME/.cache/dualsense-lightbar-state"
-[[ -f "$STATE_FILE" ]] && lightbar=$(<"$STATE_FILE") || lightbar="unknown"
+DIM="<span color='#8c8794'>_</span>"
 
-printf '{"text":" %s %s%%","tooltip":"Battery: %s%%\\nState: %s\\nLightbar: %s","class":"connected"}\n' \
-    "$icon" "$pct" "$pct" "$state" "${lightbar^^}"
+render() {
+    local dir pct status class="" note="" lightbar=on
+    json='{"text":""}'
+
+    for dir in /sys/class/power_supply/ps-controller-battery-*; do
+        { read -r pct <"$dir/capacity" && read -r status <"$dir/status"; } 2>/dev/null && break
+    done
+    [[ $pct && $status ]] || return
+
+    ((pct <= 20)) && class=warning
+    ((pct <= 10)) && class=critical
+    [[ $status == Charging ]] && class=charging note=", charging"
+    [[ $status == Full ]] && note=", full"
+    [[ -r $STATE_FILE ]] && read -r lightbar <"$STATE_FILE"
+
+    printf -v json '{"text":"%s%%","class":"%s","tooltip":"<b>DualSense</b>\\n%s   %s%%%s\\n%s  %s"}' \
+        "$pct" "$class" "${DIM/_/Battery}" "$pct" "$note" "${DIM/_/Lightbar}" "$lightbar"
+}
+
+# Waiting on an empty pipe instead of running "sleep" keeps this to one process
+exec 3<> <(:)
+
+while kill -0 "$PPID" 2>/dev/null; do
+    render
+    [[ $json != "$last" ]] && printf '%s\n' "$json"
+    last=$json
+    read -r -t 2 -u 3
+done

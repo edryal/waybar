@@ -1,0 +1,27 @@
+#workspaces button {
+    min-width: 8px;
+    min-height: 8px;
+    padding: 0;
+    margin: 11px 4px;
+    border-radius: 4px;
+    background: @muted;
+}
+
+#workspaces button label {
+    font-size: 0;
+    color: transparent;
+}
+
+#workspaces button.visible,
+#workspaces button:hover {
+    background: @text;
+}
+
+#workspaces button.active {
+    min-width: 26px;
+    background: @red;
+}
+
+#workspaces button.urgent {
+    background: @peach;
+}

@@ -1,0 +1,8 @@
+#workspaces button {
+    padding: 0 7px;
+    margin: 0;
+}
+
+#workspaces button.active {
+    background: alpha(@red, 0.22);
+}

@@ -1,8 +1,10 @@
+@import url("active-styles.css");
+
 @define-color bg rgba(12, 12, 16, 0.85);
 @define-color bg-solid #0a0a0c;
 @define-color text #e6e9f5;
-@define-color subtext #b4bbd4;
-@define-color muted #5c5f73;
+@define-color subtext #8c8794;
+@define-color muted #4f4b57;
 
 @define-color red #f38ba8;
 @define-color red-bright #ff7d99;
@@ -11,9 +13,8 @@
 @define-color green #a6e3a1;
 @define-color mauve #cba6f7;
 
-@define-color perf @maroon;
-@define-color audio @text;
-@define-color mic @subtext;
+@define-color outline alpha(@red, 0.28);
+@define-color popup-outline alpha(@red, 0.55);
 
 * {
     border: none;
@@ -23,291 +24,366 @@
     padding: 0;
     box-shadow: none;
     text-shadow: none;
-    font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", "JetBrainsMono Nerd Font Mono", "Noto Sans";
-    font-size: 12pt;
+    /* "Propo" because icons overlap their neighbours in the regular version */
+    font-family: "JetBrainsMono Nerd Font Propo", "Noto Sans";
+    font-size: 16px;
     font-weight: 500;
 }
 
 #waybar.main {
     background: transparent;
-}
-
-@keyframes blink-critical {
-    to {
-        color: @red-bright;
-    }
-}
-
-/* left group */
-#waybar.main #custom-launcher,
-#waybar.main #workspaces,
-#waybar.main #submap,
-#waybar.main #window {
-    background: @bg;
-    border-top: 1px solid alpha(@red, 0.28);
-    border-bottom: 1px solid alpha(@red, 0.28);
-}
-
-#waybar.main #custom-launcher {
-    color: @red;
-    font-size: 12pt;
-    padding-left: 14pt;
-    padding-right: 8pt;
-    border-left: 1px solid alpha(@red, 0.28);
-    /* left cap */
-    border-radius: 18px 0 0 18px;
-}
-
-#waybar.main #window {
     color: @text;
-    font-weight: 600;
-    padding-left: 6pt;
-    padding-right: 12pt;
-    border-right: 1px solid alpha(@red, 0.28);
-    /* right cap */
-    border-radius: 0 18px 18px 0;
 }
 
-#waybar.main #submap {
-    color: @red-bright;
-    padding-left: 4pt;
-    padding-right: 4pt;
-}
-
-/* workspaces */
-#waybar.main #workspaces {
-    padding-left: 2pt;
-    padding-right: 2pt;
-}
-
-#waybar.main #workspaces button {
-    min-width: 22px;
-    padding: 0 4px;
-    margin: 0 4px;
-    border: 2px solid transparent;
+#nav,
+#tray-drawer,
+#perf,
+#audio,
+#power,
+#language,
+#clock {
+    background: @bg;
+    border: 1px solid @outline;
     border-radius: 18px;
-    font-size: 11pt;
-    font-weight: 700;
-
-    color: @muted;
-    background: transparent;
-    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    padding: 0 6px;
 }
 
-#waybar.main #workspaces button.visible {
-    color: @text;
-}
-
-#waybar.main #workspaces button.active {
-    color: @red-bright;
-    background: alpha(@red, 0.16);
-    border-color: alpha(@red, 0.65);
-}
-
-#waybar.main #workspaces button:hover {
-    color: @text;
-}
-
-#waybar.main #workspaces button.urgent {
-    color: @red-bright;
-    background: alpha(@red, 0.20);
-    animation-name: blink-critical;
-    animation-duration: 1s;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-}
-
-/* center group - spotify */
-#waybar.main #custom-spotify-icon,
-#waybar.main #custom-prev,
-#waybar.main #custom-play-pause,
-#waybar.main #custom-next,
-#waybar.main #mpris {
-    background: @bg;
-    padding-top: 1px;
-    padding-bottom: 1px;
-    border-top: 1px solid alpha(@red, 0.28);
-    border-bottom: 1px solid alpha(@red, 0.28);
-}
-
-#waybar.main #custom-spotify-icon {
-    color: @green;
-    font-size: 15pt;
-    padding-left: 6pt;
-    padding-right: 8pt;
-    border-left: 1px solid alpha(@red, 0.28);
-    border-radius: 18px 0 0 18px;
-}
-
-#waybar.main #custom-prev,
-#waybar.main #custom-next {
-    color: @subtext;
-    padding-left: 4pt;
-    padding-right: 4pt;
-    font-size: 15pt;
-}
-
-#waybar.main #custom-prev:hover,
-#waybar.main #custom-next:hover {
-    color: @red;
-}
-
-#waybar.main #custom-play-pause {
-    padding-left: 4pt;
-    padding-right: 4pt;
-    font-size: 16pt;
-}
-
-#waybar.main #custom-play-pause.playing {
-    color: @green;
-}
-
-#waybar.main #custom-play-pause.paused {
-    color: @subtext;
-}
-
-#waybar.main #custom-play-pause:hover {
-    color: @red;
-}
-
-#waybar.main #mpris {
-    color: @text;
-    font-weight: 600;
-    padding-left: 6pt;
-    padding-right: 10pt;
-    border-right: 1px solid alpha(@red, 0.28);
-    border-radius: 0 18px 18px 0;
-}
-
-#waybar.main #mpris.paused {
-    color: @subtext;
-}
-
-#waybar.main #mpris.stopped {
-    padding: 0;
-    margin: 0;
-    background: transparent;
-    border: none;
-}
-
-/* when nothing is playing on startup mostly, media elements become hidden */
-#waybar.main #custom-spotify-icon.hidden,
-#waybar.main #custom-prev.hidden,
-#waybar.main #custom-play-pause.hidden,
-#waybar.main #custom-next.hidden {
-    padding: 0;
-    margin: 0;
-    border: none;
-    background: transparent;
-    min-width: 0;
-}
-
-/* RIGHT group */
-#waybar.main #perf,
-#waybar.main #audio,
-#waybar.main #clock,
-#waybar.main #tray {
-    background: @bg;
-    border: 1px solid alpha(@red, 0.28);
-    border-radius: 18px;
+#tray-drawer,
+#perf,
+#audio,
+#power,
+#language,
+#clock {
     margin-left: 8px;
-    padding-left: 12pt;
-    padding-right: 12pt;
 }
 
-/* language bubble gets the same shape but mauve */
-#waybar.main #language {
-    background: @bg;
-    border: 1px solid alpha(@mauve, 0.40);
-    border-radius: 18px;
-    margin-left: 6px;
-    padding-left: 6pt;
-    padding-right: 6pt;
+#custom-launcher,
+#submap,
+#window,
+#custom-tray-toggle,
+#tray,
+#temperature,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram,
+#pulseaudio,
+#custom-controller,
+#backlight,
+#battery {
+    padding: 0 8px;
 }
 
-#waybar.main #temperature,
-#waybar.main #cpu,
-#waybar.main #memory.ram {
-    color: @perf;
-    padding-left: 6pt;
-    padding-right: 6pt;
+#custom-launcher {
+    color: @red;
 }
 
-#waybar.main #cpu.critical,
-#waybar.main #memory.ram.critical,
-#waybar.main #temperature.critical {
+#submap {
     color: @red-bright;
-    animation-name: blink-critical;
-    animation-duration: 1s;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
 }
 
-#waybar.main #cpu.warning,
-#waybar.main #memory.ram.warning {
+#window {
+    font-weight: 600;
+}
+
+#workspaces {
+    padding: 0 2px;
+}
+
+/*
+ * Defaults for the files in styles/workspaces/. Selecting by "#workspaces" would override
+ * them. A number takes up 28px: 14 + 2x5 padding + 2x2 margin, keep that sum 
+ */
+.modules-left button {
+    min-width: 14px;
+    padding: 0 5px;
+    margin: 0 2px;
+    color: @muted;
+}
+
+.modules-left button.visible,
+.modules-left button:hover {
+    color: @text;
+}
+
+.modules-left button.active {
+    color: @red-bright;
+}
+
+.modules-left button.urgent {
     color: @peach;
 }
 
-#waybar.main #pulseaudio.output {
-    color: @audio;
-    padding-left: 6pt;
-    padding-right: 2pt;
+/* Not "all": animated margins make the bar jump when switching styles */
+#workspaces button {
+    transition: color 0.2s ease, background-color 0.2s ease, min-width 0.2s ease,
+        padding-left 0.2s ease, padding-right 0.2s ease;
 }
 
-#waybar.main #pulseaudio.input {
-    color: @audio;
-    padding-left: 2pt;
-    padding-right: 6pt;
-}
-
-#waybar.main #pulseaudio.output.muted,
-#waybar.main #pulseaudio.input.source-muted {
-    color: @muted;
-}
-
-#waybar.main #language {
-    color: @mauve;
-}
-
-#waybar.main #clock {
-    color: @red;
+#workspaces label {
+    font-size: 15px;
     font-weight: 700;
 }
 
-#waybar.main #tray menu {
+/* Not a group, that would leave an empty pill when Spotify is closed */
+#mpris {
+    background: @bg;
+    border: 1px solid @outline;
+    border-left-width: 0;
+    border-right-width: 0;
+    padding: 0 6px;
+}
+
+#mpris.icon,
+#mpris.toggle {
+    color: @subtext;
+    font-size: 18px;
+    min-width: 18px;
+}
+
+#mpris.icon {
+    color: @green;
+    padding-left: 12px;
+    border-left-width: 1px;
+    border-radius: 18px 0 0 18px;
+}
+
+#mpris.artist {
+    padding-right: 14px;
+    border-right-width: 1px;
+    border-radius: 0 18px 18px 0;
+}
+
+#mpris.toggle.playing {
+    color: @green;
+}
+
+#mpris.toggle:hover {
+    color: @red;
+}
+
+#mpris.title {
+    font-weight: 600;
+}
+
+#mpris.artist,
+#mpris.paused.title {
+    color: @subtext;
+}
+
+#mpris.slash,
+#mpris.bullet {
+    color: @red;
+    padding: 0;
+}
+
+#custom-tray-toggle {
+    color: @subtext;
+}
+
+#custom-tray-toggle:hover,
+#tray-drawer.expanded #custom-tray-toggle {
+    color: @red;
+}
+
+.drawer-child {
+    opacity: 0;
+    transition: opacity 0.06s ease-out;
+}
+
+.expanded .drawer-child {
+    opacity: 1;
+    transition: opacity 0.1s ease-out 0.05s;
+}
+
+#tray image {
+    opacity: 0;
+    -gtk-icon-transform: scale(0.2);
+}
+
+#tray-drawer.expanded #tray image {
+    opacity: 1;
+    -gtk-icon-transform: scale(1);
+    transition: opacity 0.08s ease-out, -gtk-icon-transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(1) image {
+    transition-delay: 44ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(2) image {
+    transition-delay: 53ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(3) image {
+    transition-delay: 62ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(4) image {
+    transition-delay: 71ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(5) image {
+    transition-delay: 80ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(6) image {
+    transition-delay: 89ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(7) image {
+    transition-delay: 98ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(8) image {
+    transition-delay: 107ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(9) image {
+    transition-delay: 116ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(10) image {
+    transition-delay: 125ms;
+}
+
+#tray-drawer.expanded #tray>*:nth-last-child(n+11) image {
+    transition-delay: 134ms;
+}
+
+#temperature,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram {
+    color: @maroon;
+}
+
+/* As wide as the muted icon, so toggling doesn't shift the bar */
+#pulseaudio.input {
+    min-width: 18px;
+}
+
+#pulseaudio.output.muted,
+#pulseaudio.input.source-muted {
+    color: @muted;
+}
+
+#battery.charging,
+#custom-controller.charging {
+    color: @green;
+}
+
+#language {
+    color: @mauve;
+    border-color: alpha(@mauve, 0.40);
+    padding: 0 14px;
+}
+
+#clock {
+    color: @red;
+    font-weight: 700;
+    padding: 0 14px;
+}
+
+#cpu.warning,
+#memory.warning,
+#custom-vram.warning,
+#custom-controller.warning,
+#battery.warning:not(.charging) {
+    color: @peach;
+}
+
+@keyframes blink {
+    to {
+        color: @text;
+    }
+}
+
+#cpu.critical,
+#memory.critical,
+#custom-gpu.critical,
+#custom-vram.critical,
+#custom-controller.critical,
+#temperature.critical,
+#battery.critical:not(.charging) {
+    color: @red-bright;
+    animation: blink 1s steps(12) infinite alternate;
+}
+
+#tray menu,
+tooltip.background {
     background: @bg-solid;
-    border: 2px solid alpha(@red, 0.55);
-    border-radius: 12px;
-    padding: 10px 12px;
+    background-clip: padding-box;
+    border: 0 solid transparent;
+    box-shadow: inset 0 0 0 1px @popup-outline;
     color: @text;
 }
 
-#waybar.main #tray menu menuitem {
-    padding: 4px 4px;
-    border-radius: 6px;
+/*
+ * GTK ignores margins on menus, so a transparent border keeps them off the bar.
+ * For a gap of 24px: border 24, corner radius 10+24, top padding 5+24
+ */
+#tray menu {
+    border-top-width: 24px;
+    border-radius: 10px 10px 10px 10px / 34px 34px 10px 10px;
+    padding: 29px 5px 5px;
 }
 
-#waybar.main #tray menu menuitem:hover {
+#tray menu menu {
+    border-top-width: 0;
+    padding: 5px;
+    border-radius: 10px;
+}
+
+tooltip.background {
+    border-top-width: 6px;
+    border-radius: 10px 10px 10px 10px / 16px 16px 10px 10px;
+}
+
+tooltip.background label {
+    padding: 5px 10px;
+}
+
+/* GTK themes paint a square behind popups, seen as black corners */
+window.popup.background,
+window.popup.background decoration,
+tooltip.background.csd decoration {
+    background: transparent;
+    box-shadow: none;
+}
+
+#tray menu menuitem {
+    padding: 5px 8px;
+    border-radius: 5px;
+}
+
+#tray menu menuitem:hover {
     background: alpha(@red, 0.20);
 }
 
-/* Tooltip / Calendar */
-tooltip {
-    background: @bg-solid;
-    border: 2px solid alpha(@red, 0.55);
-    border-radius: 12px;
-    padding: 6px;
+#tray menu menuitem:disabled label {
+    color: @muted;
 }
 
-tooltip label {
-    color: @text;
-    font-weight: 500;
-    padding: 2px;
+/* Undo the "min-height: 0" from "*", it hides these */
+#tray menu check,
+#tray menu radio,
+#tray menu arrow {
+    min-width: 16px;
+    min-height: 16px;
+    margin-right: 6px;
 }
 
-#waybar.main #custom-controller.disconnected {
-    font-size: 0;
-    padding: 0;
+#tray menu separator {
+    background: alpha(@text, 0.10);
+    min-height: 1px;
+    margin: 4px 8px;
+}
+
+/* Class set by plugin/menu-fix.c */
+#tray menu separator.redundant {
+    min-height: 0;
     margin: 0;
-    min-width: 0;
+    background: transparent;
 }

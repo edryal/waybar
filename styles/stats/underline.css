@@ -1,0 +1,29 @@
+/* Same total spacing as outline.css, so switching doesn't move the bar */
+#gpu-stats {
+    margin-left: 9px;
+}
+
+/*
+ * Two overlapping halves, each starting 4px in: the line reaches a little past the text
+ * on both ends but stays clear of the pill's corners
+ */
+#cpu-stats,
+#gpu-stats {
+    background-repeat: no-repeat;
+    background-size: 60% 2px;
+    background-position: left bottom, right bottom;
+}
+
+#cpu-stats:hover,
+#gpu-stats:hover {
+    background-image:
+        linear-gradient(to right, transparent 4px, mix(@bg-solid, @red, 0.3) 4px),
+        linear-gradient(to left, transparent 4px, mix(@bg-solid, @red, 0.3) 4px);
+}
+
+#cpu-stats.expanded,
+#gpu-stats.expanded {
+    background-image:
+        linear-gradient(to right, transparent 4px, @red 4px),
+        linear-gradient(to left, transparent 4px, @red 4px);
+}
